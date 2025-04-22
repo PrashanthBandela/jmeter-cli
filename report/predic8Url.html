@@ -1,0 +1,198 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>predic8Url</title>
+<style type="text/css">
+				body {
+					font:normal 68% verdana,arial,helvetica;
+					color:#000000;
+				}
+				table tr td, table tr th {
+					font-size: 68%;
+				}
+				table.details tr th{
+				    color: #ffffff;
+					font-weight: bold;
+					text-align:center;
+					background:#2674a6;
+					white-space: nowrap;
+				}
+				table.details tr td{
+					
+					background:#eeeee0;
+					white-space: nowrap;
+				}
+				
+				textarea.header{
+    					width: 100%;
+   					height: 8em;
+				}
+				textarea.requestheader{
+    					width: 100%;
+   					height: 6em;
+				}
+				textarea.requesturl{
+    					width: 100%;
+   					height: 2em;
+				}	
+				textarea.body{
+    					width: 100%;
+   					height: 20em;
+				}	
+				h1 {
+					margin: 0px 0px 5px; font: 165% verdana,arial,helvetica
+				}
+				h2 {
+					margin-top: 1em; margin-bottom: 0.5em; font: bold 125% verdana,arial,helvetica;
+				}
+				h3 {
+					margin-bottom: 0.5em; font: bold 115% verdana,arial,helvetica
+				}
+				.Failure {
+					font-weight; color:red;
+				}
+				.Success {
+					font-weight;
+				}
+	
+				img
+				{
+				  border-width: 0px;
+				}
+				
+				.expand_link
+				{
+				   position=absolute;
+				   right: 0px;
+				   width: 27px;
+				   top: 1px;
+				   height: 27px;
+				}
+				
+				.page_details
+				{
+				   display: none;
+				}
+                                
+                                .page_details_expanded
+                                {
+                                    display: block;
+                                    display/* hide this definition from  IE5/6 */: table-row;
+                                }
+
+
+			</style>
+<script language="JavaScript">
+                           function expand(details_id)
+			   {
+			      
+			      document.getElementById(details_id).className = "page_details_expanded";
+			   }
+			   
+			   function collapse(details_id)
+			   {
+			      
+			      document.getElementById(details_id).className = "page_details";
+			   }
+			   
+			   function change(details_id)
+			   {
+			      if(document.getElementById(details_id+"_image").src.match("expand"))
+			      {
+			         document.getElementById(details_id+"_image").src = "collapse.png";
+			         expand(details_id);
+			      }
+			      else
+			      {
+			         document.getElementById(details_id+"_image").src = "expand.png";
+			         collapse(details_id);
+			      } 
+                           }
+			</script>
+</head>
+<body>
+<h1>predic8Url</h1>
+<table width="100%">
+<tr>
+<td align="left">Date report: 2023/08/21 16:47</td><td align="right">Tested using <a href="http://jmeter.apache.org/">JMeter</a> and <a href="http://ant.apache.org">Ant</a>.</td>
+</tr>
+</table>
+<hr size="1">
+<h2>Summary</h2>
+<table width="95%" cellspacing="2" cellpadding="5" border="0" class="details" align="center">
+<tr valign="top">
+<th>Total Samples</th><th>Failures</th><th>Success Rate</th><th>Average Time</th><th>Min Time</th><th>Max Time</th>
+</tr>
+<tr valign="top" class="Success">
+<td align="center">2</td><td align="center">0</td><td align="center">100.00%</td><td align="center">7194 ms</td><td align="center">0 ms</td><td align="center">14388 ms</td>
+</tr>
+</table>
+<hr align="center" width="95%" size="1">
+<h2>Test Cases</h2>
+<table width="95%" cellspacing="2" cellpadding="5" border="0" class="details" align="center">
+<tr valign="top">
+<th>API Name</th><th># Samples</th><th>Failures</th><th>Success Rate</th><th>Average Time</th><th>Min Time</th><th>Max Time</th><th></th>
+</tr>
+<tr valign="top" class="Success">
+<td>#### predic8 Get Products API #####</td><td align="center">1</td><td align="center">0</td><td align="right">100.00%</td><td align="right">0 ms</td><td align="right">0 ms</td><td align="right">0 ms</td><td align="center"><a href="javascript:change('page_details_1')"><img alt="+" src="expand.png" id="page_details_1_image"></a></td>
+</tr>
+<tr class="page_details" id="page_details_1">
+<td bgcolor="#bfccfc" colspan="8">
+<div align="center">
+<b>Request and Response "#### predic8 Get Products API #####"</b>
+<table width="95%" cellspacing="1" cellpadding="1" border="0" bgcolor="#12405e" bordercolor="#0216f7" class="inlinedetails">
+<tr>
+<th>Request</th><th>Response</th>
+</tr>
+<tr>
+<td><textarea class="requestheader"></textarea>
+<br>
+<textarea class="requesturl"></textarea>
+<br>
+<textarea class="body"></textarea></td><td><textarea class="header"></textarea>
+<br>
+<textarea class="body"></textarea></td>
+</tr>
+</table>
+</div>
+</td>
+</tr>
+<tr valign="top" class="Success">
+<td>predic8  - Get Products</td><td align="center">1</td><td align="center">0</td><td align="right">100.00%</td><td align="right">14388 ms</td><td align="right">14388 ms</td><td align="right">14388 ms</td><td align="center"><a href="javascript:change('page_details_2')"><img alt="+" src="expand.png" id="page_details_2_image"></a></td>
+</tr>
+<tr class="page_details" id="page_details_2">
+<td bgcolor="#bfccfc" colspan="8">
+<div align="center">
+<b>Request and Response "predic8  - Get Products"</b>
+<table width="95%" cellspacing="1" cellpadding="1" border="0" bgcolor="#12405e" bordercolor="#0216f7" class="inlinedetails">
+<tr>
+<th>Request</th><th>Response</th>
+</tr>
+<tr>
+<td><textarea class="requestheader">Connection: keep-alive
+Accept: application/json
+Host: api.predic8.de
+User-Agent: Apache-HttpClient/4.5.6 (Java/18)
+</textarea>
+<br>
+<textarea class="requesturl">https://api.predic8.de/shop/v2/products/</textarea>
+<br>
+<textarea class="body"></textarea></td><td><textarea class="header">HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 21 Aug 2023 14:32:44 GMT
+Transfer-Encoding: chunked
+Strict-Transport-Security: max-age=17280000; includeSubDomains
+Access-Control-Allow-Origin: *
+</textarea>
+<br>
+<textarea class="body">{"meta":{"count":17,"start":1,"limit":10,"next_link":"/shop/v2/products?start=11&amp;limit=10"},"products":[{"id":17,"name":"Pineapple-Slice","self_link":"/shop/v2/products/17"},{"id":16,"name":"Pineapple","self_link":"/shop/v2/products/16"},{"id":15,"name":"Physalis","self_link":"/shop/v2/products/15"},{"id":14,"name":"Persimmon","self_link":"/shop/v2/products/14"},{"id":13,"name":"Papaya","self_link":"/shop/v2/products/13"},{"id":12,"name":"Rambutan","self_link":"/shop/v2/products/12"},{"id":11,"name":"Orange","self_link":"/shop/v2/products/11"},{"id":10,"name":"Lychee","self_link":"/shop/v2/products/10"},{"id":9,"name":"Horn-Cucumber","self_link":"/shop/v2/products/9"},{"id":8,"name":"Grapes","self_link":"/shop/v2/products/8"}]}</textarea></td>
+</tr>
+</table>
+</div>
+</td>
+</tr>
+</table>
+<hr align="center" width="95%" size="1">
+</body>
+</html>

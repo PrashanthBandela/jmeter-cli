@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testResults version="1.2">
+<sample t="0" it="0" lt="0" ct="0" ts="1692628349845" s="true" lb="#### predic8 Get Products API #####" rc="200" rm="OK" tn="predic8 1-1" dt="text" de="UTF-8" by="0" sby="0" sc="1" ec="0" ng="1" na="1" hn="dds-x1e-150">
+  <responseHeader class="java.lang.String"></responseHeader>
+  <requestHeader class="java.lang.String"></requestHeader>
+  <responseData class="java.lang.String"></responseData>
+  <responseFile class="java.lang.String"></responseFile>
+  <samplerData class="java.lang.String"></samplerData>
+</sample>
+<httpSample t="14388" it="0" lt="14379" ct="13827" ts="1692628349983" s="true" lb="predic8  - Get Products" rc="200" rm="OK" tn="predic8 1-1" dt="text" de="" by="961" sby="154" sc="1" ec="0" ng="1" na="1" hn="dds-x1e-150">
+  <assertionResult>
+    <name>Response Assertion</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>countExtractorJson</name>
+    <failure>false</failure>
+    <error>false</error>
+    <failureMessage></failureMessage>
+  </assertionResult>
+  <responseHeader class="java.lang.String">HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 21 Aug 2023 14:32:44 GMT
+Transfer-Encoding: chunked
+Strict-Transport-Security: max-age=17280000; includeSubDomains
+Access-Control-Allow-Origin: *
+</responseHeader>
+  <requestHeader class="java.lang.String">Connection: keep-alive
+Accept: application/json
+Host: api.predic8.de
+User-Agent: Apache-HttpClient/4.5.6 (Java/18)
+</requestHeader>
+  <responseData class="java.lang.String">{&quot;meta&quot;:{&quot;count&quot;:17,&quot;start&quot;:1,&quot;limit&quot;:10,&quot;next_link&quot;:&quot;/shop/v2/products?start=11&amp;limit=10&quot;},&quot;products&quot;:[{&quot;id&quot;:17,&quot;name&quot;:&quot;Pineapple-Slice&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/17&quot;},{&quot;id&quot;:16,&quot;name&quot;:&quot;Pineapple&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/16&quot;},{&quot;id&quot;:15,&quot;name&quot;:&quot;Physalis&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/15&quot;},{&quot;id&quot;:14,&quot;name&quot;:&quot;Persimmon&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/14&quot;},{&quot;id&quot;:13,&quot;name&quot;:&quot;Papaya&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/13&quot;},{&quot;id&quot;:12,&quot;name&quot;:&quot;Rambutan&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/12&quot;},{&quot;id&quot;:11,&quot;name&quot;:&quot;Orange&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/11&quot;},{&quot;id&quot;:10,&quot;name&quot;:&quot;Lychee&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/10&quot;},{&quot;id&quot;:9,&quot;name&quot;:&quot;Horn-Cucumber&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/9&quot;},{&quot;id&quot;:8,&quot;name&quot;:&quot;Grapes&quot;,&quot;self_link&quot;:&quot;/shop/v2/products/8&quot;}]}</responseData>
+  <responseFile class="java.lang.String"></responseFile>
+  <cookies class="java.lang.String"></cookies>
+  <method class="java.lang.String">GET</method>
+  <queryString class="java.lang.String"></queryString>
+  <java.net.URL>https://api.predic8.de/shop/v2/products/</java.net.URL>
+</httpSample>
+
+</testResults>
