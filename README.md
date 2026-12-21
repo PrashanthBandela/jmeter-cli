@@ -1,1 +1,70 @@
-predic8Url Using GitLab
+<h1 align="center">Fruit Shop API JMeter Framework</h1>
+
+<p align="center"><strong>API checks. Reusable test plans. Actionable results.</strong></p>
+
+<p align="center">
+  A Maven and JMeter framework for testing the
+  <a href="https://api.predic8.de/api-docs/ui/fruit-shop-api-v2-2-0">Predic8 Fruit Shop API</a>.
+</p>
+
+<p align="center">
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-orange">
+  <img alt="JMeter 5.6.3" src="https://img.shields.io/badge/JMeter-5.6.3-blue">
+  <img alt="Maven 3.9 or later" src="https://img.shields.io/badge/Build-Maven%203.9%2B-C71A36">
+  <img alt="JMeter Maven plugin 3.8.0" src="https://img.shields.io/badge/JMeter%20Maven%20plugin-3.8.0-green">
+  <img alt="OpenAPI 3.0.3" src="https://img.shields.io/badge/OpenAPI-3.0.3-6BA539">
+</p>
+
+## Prerequisites
+
+- JDK 17 configured as `JAVA_HOME` (the Maven plugin supports JDK 8-17).
+- Maven 3.9 or later on `PATH`.
+- Network access to Maven repositories and `https://api.predic8.de`, or a configured test environment.
+
+The upstream OpenAPI document is checked in as [`fruit-shop-api-v2-2-0.yaml`](fruit-shop-api-v2-2-0.yaml); it is a snapshot, not a local Swagger server.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Dev[Developer / GitLab CI] --> Maven[Maven verify]
+    Spec[OpenAPI 2.2.0 snapshot] -. contract .-> Plans
+    Maven --> Plugin[JMeter Maven plugin]
+    Plugin --> Plans[Overview / Products / Vendors / Customers / Orders JMX]
+    Plans --> API[Predic8 Fruit Shop v2 API]
+    API --> Plans
+    Plans --> Results[JTL results and JMeter logs]
+    Results --> Gate[Maven results failure gate]
+```
+
+## Running
+
+From the project root:
+
+```shell
+mvn --batch-mode clean verify
+```
+
+The plugin runs every plan in `src/test/jmeter` and fails the build on failed samples. JTL results are under `target/jmeter/results` and logs under `target/jmeter/logs`. The GitLab pipeline publishes these as artifacts even on failure. In the JMeter GUI, open any JMX separately; its defaults target the public API.
+
+The defaults are one thread, one iteration and a one-second ramp-up. Override with Maven properties, for example `mvn verify -Dthreads=2 -Dloops=1 -DrampUp=2`. `host`, `port`, `protocol`, and `basePath` are also configurable. Use a test environment you are authorized to modify; the public service is shared and periodically reset. Avoid heavy load against it. Plans create and update products, vendors and orders; created products are deleted and created orders are canceled, but the API has no vendor delete endpoint. An interrupted or failed run can leave test data behind. Each thread stops after a failed sample to avoid cascading writes with missing IDs.
+
+## Coverage
+
+| Plan | Positive and negative cases |
+| --- | --- |
+| `overview.jmx` | Overview, OpenAPI and Swagger UI; unsupported methods |
+| `products.jmx` | List, get, create, update, patch, delete, image download and optional authenticated upload; invalid inputs and missing IDs |
+| `vendors.jmx` | List, create, get, update, list products and associate a product; invalid inputs and missing IDs |
+| `customers.jmx` | List and get customers, list and create customer orders; invalid inputs and missing IDs |
+| `orders.jmx` | List, get, list items, purchase and cancel; invalid pagination and missing IDs |
+
+Created resource IDs and IDs from collection responses are extracted per thread; tests do not depend on specific customer, order, vendor or product IDs. Collection-based setup requires at least one customer and product. Assertions verify HTTP status and representative response fields and state transitions. Negative HTTP responses count as successful samples only when their expected status is returned.
+
+Image upload requires valid Basic authorization supplied by the API provider. It is **disabled by default**; set `FRUIT_SHOP_UPLOAD_AUTHORIZATION` to the complete `Basic ...` header value in the process environment and run `mvn verify -Dupload.enabled=true`. The upload targets a newly created product, not an existing shared image. The default fixture is `src/test/jmeter/fruit-shop-test.svg`; override its absolute path with `-Dupload.file=...` if the server requires a different supported image. Do not commit credentials or publish JMeter logs containing them. The missing-file/authorization negative case always runs.
+
+## Known upstream discrepancies
+
+The published OpenAPI contract declares `GET /shop/v2/swagger-ui` as HTTP 200. At the time of writing, the live API returns 404; the overview plan intentionally asserts 200 and therefore reports a contract failure. The separate canonical Swagger UI URL is also checked. The API currently returns an empty 200 response for orders of a nonexistent customer, despite documenting a 4XX response; the customer plan checks for 404 and also checks the invalid ID boundary (`0`). The service may change or reset between requests, particularly when multiple users are testing it.
+
+The `report` directory and root CSV are historical output from the old API plan, not results from this suite.

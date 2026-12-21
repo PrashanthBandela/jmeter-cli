@@ -1,56 +1,16 @@
 stages:
   - test
-  - ant
-  - deploy
-  
-staging suite:
-  tags:
-    - tag-qa
-  image: maven:3.6.3-jdk-8
+
+fruit-shop:
   stage: test
-  timeout: 30min
-  before_script:
-    - mkdir Report  
-  script:
-    - mvn -P dev verify -DJtlPath="predic8Url.jtl"
-  after_script:
-    - cp target/jmeter/bin/predic8Url.jtl Report
-    - cp -r report/* Report
-  artifacts:
-    expire_in: 30 min
-    when: always
-    paths:
-      - Report
-  allow_failure: true      
-
-
-generate html:
+  image: maven:3.9-eclipse-temurin-17
   tags:
     - tag-qa
-  stage: ant
-  image: webratio/ant
-  before_script:
-    - cd Report/ 
   script:
-    - ant -Dtest=predic8Url
+    - mvn --batch-mode verify
   artifacts:
     when: always
-    expire_in: 30 min
-    paths:
-      - Report
-
-pages:
-  tags:
-    - tag-qa
-  stage: deploy
-  script:
-    - mkdir .public
-    - cp -r Report/predic8Url.html .public
-    - cp -r Report/expand.png .public
-    - cp -r Report/collapse.png .public
-    - mv .public public
-    - rm -r Report/
-  artifacts:
     expire_in: 1 week
     paths:
-      - public
+      - target/jmeter/results/
+      - target/jmeter/logs/
