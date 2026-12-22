@@ -41,6 +41,7 @@
                 </executions>
                 <configuration>
                     <jmeterVersion>${jmeter.version}</jmeterVersion>
+                    <generateReports>true</generateReports>
                     <ignoreResultFailures>false</ignoreResultFailures>
                     <propertiesUser>
                         <host>${host}</host>

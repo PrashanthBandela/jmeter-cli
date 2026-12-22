@@ -14,3 +14,4 @@ fruit-shop:
     paths:
       - target/jmeter/results/
       - target/jmeter/logs/
+      - target/jmeter/reports/

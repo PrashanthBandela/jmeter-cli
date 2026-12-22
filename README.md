@@ -15,6 +15,10 @@
   <img alt="OpenAPI 3.0.3" src="https://img.shields.io/badge/OpenAPI-3.0.3-6BA539">
 </p>
 
+## [VIEW THE LIVE JMETER DASHBOARDS](https://prashanthbandela.github.io/jmeter-cli/)
+
+[![View JMeter dashboards](https://img.shields.io/badge/VIEW_LIVE-JMETER_DASHBOARDS-D22128?style=for-the-badge&logo=githubpages&logoColor=white)](https://prashanthbandela.github.io/jmeter-cli/)
+
 ## Prerequisites
 
 - JDK 17 configured as `JAVA_HOME` (the Maven plugin supports JDK 8-17).
@@ -45,7 +49,7 @@ From the project root:
 mvn --batch-mode clean verify
 ```
 
-The plugin runs every plan in `src/test/jmeter` and fails the build on failed samples. JTL results are under `target/jmeter/results` and logs under `target/jmeter/logs`. The GitLab pipeline publishes these as artifacts even on failure. In the JMeter GUI, open any JMX separately; its defaults target the public API.
+The plugin runs every plan in `src/test/jmeter` and fails the build on failed samples. JTL results are under `target/jmeter/results`, dashboards under `target/jmeter/reports/<plan>/index.html`, and logs under `target/jmeter/logs`. The GitLab pipeline publishes these as artifacts even on failure. In the JMeter GUI, open any JMX separately; its defaults target the public API.
 
 The defaults are one thread, one iteration and a one-second ramp-up. Override with Maven properties, for example `mvn verify -Dthreads=2 -Dloops=1 -DrampUp=2`. `host`, `port`, `protocol`, and `basePath` are also configurable. Use a test environment you are authorized to modify; the public service is shared and periodically reset. Avoid heavy load against it. Plans create and update products, vendors and orders; created products are deleted and created orders are canceled, but the API has no vendor delete endpoint. An interrupted or failed run can leave test data behind. Each thread stops after a failed sample to avoid cascading writes with missing IDs.
 
@@ -68,3 +72,16 @@ Image upload requires valid Basic authorization supplied by the API provider. It
 The published OpenAPI contract declares `GET /shop/v2/swagger-ui` as HTTP 200. At the time of writing, the live API returns 404; the overview plan intentionally asserts 200 and therefore reports a contract failure. The separate canonical Swagger UI URL is also checked. The API currently returns an empty 200 response for orders of a nonexistent customer, despite documenting a 4XX response; the customer plan checks for 404 and also checks the invalid ID boundary (`0`). The service may change or reset between requests, particularly when multiple users are testing it.
 
 The `report` directory and root CSV are historical output from the old API plan, not results from this suite.
+
+## GitHub Actions reports
+
+The **JMeter tests** workflow is manually triggered because the plans modify a
+shared API. It runs without upload credentials in the protected `integration`
+environment, uploads results and generated dashboards as artifacts, and deploys
+available dashboards even if test assertions fail. Only manual runs from the
+default branch publish to Pages. Enable **Settings → Pages → Source: GitHub
+Actions**; the link above works after the first successful deployment.
+
+The native JMeter dashboard is used because it includes latency, throughput,
+percentiles and error statistics. Published dashboards can be public and may
+contain sample labels, URLs and errors; use only non-sensitive test data.
