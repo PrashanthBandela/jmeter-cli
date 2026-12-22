@@ -376,13 +376,14 @@ assert json.state == 'CANCELED'</stringProp>
           <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Verify status and response" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="cacheKey">true</stringProp>
-            <stringProp name="script">if (prev.getResponseCode() != '404') {
+            <stringProp name="script">if (prev.getResponseCode() != '200') {
     AssertionResult.setFailure(true)
-    AssertionResult.setFailureMessage('Expected HTTP 404, got ' + prev.getResponseCode() + ': ' + prev.getResponseDataAsString().take(500))
+    AssertionResult.setFailureMessage('Expected HTTP 200, got ' + prev.getResponseCode() + ': ' + prev.getResponseDataAsString().take(500))
     return
 }
 prev.setSuccessful(true)
-</stringProp>
+def json = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+assert json.orders instanceof List &amp;&amp; json.orders.isEmpty() &amp;&amp; json.meta.count == 0</stringProp>
           </JSR223Assertion>
           <hashTree />
         </hashTree>

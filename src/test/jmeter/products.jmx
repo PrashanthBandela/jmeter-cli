@@ -228,7 +228,7 @@ prev.setSuccessful(true)
             <collectionProp name="Arguments.arguments">
               <elementProp elementType="HTTPArgument" name="">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"name":"JMeter fruit","price":2.5}</stringProp>
+                <stringProp name="Argument.value">{"name":"jmp-${__RandomString(12,abcdef0123456789,productToken)}","price":2.5}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -271,7 +271,7 @@ vars.put('product', json.id.toString())</stringProp>
             <collectionProp name="Arguments.arguments">
               <elementProp elementType="HTTPArgument" name="">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"name":"JMeter updated fruit","price":3}</stringProp>
+                <stringProp name="Argument.value">{"name":"jmp-upd-${productToken}","price":3}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -304,7 +304,7 @@ vars.put('product', json.id.toString())</stringProp>
 }
 prev.setSuccessful(true)
 def json = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
-assert json.name == 'JMeter updated fruit'</stringProp>
+assert json.name == 'jmp-upd-' + vars.get('productToken')</stringProp>
           </JSR223Assertion>
           <hashTree />
         </hashTree>

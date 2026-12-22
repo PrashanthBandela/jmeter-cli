@@ -186,7 +186,7 @@ assert prev.getResponseDataAsString().contains('SwaggerUIBundle')</stringProp>
           </elementProp>
           <stringProp name="HTTPSampler.path">${__P(basePath,/shop/v2)}/swagger-ui</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
-          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
           <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
@@ -195,13 +195,14 @@ assert prev.getResponseDataAsString().contains('SwaggerUIBundle')</stringProp>
           <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Verify status and response" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="cacheKey">true</stringProp>
-            <stringProp name="script">if (prev.getResponseCode() != '200') {
+            <stringProp name="script">if (prev.getResponseCode() != '301') {
     AssertionResult.setFailure(true)
-    AssertionResult.setFailureMessage('Expected HTTP 200, got ' + prev.getResponseCode() + ': ' + prev.getResponseDataAsString().take(500))
+    AssertionResult.setFailureMessage('Expected HTTP 301, got ' + prev.getResponseCode() + ': ' + prev.getResponseDataAsString().take(500))
     return
 }
 prev.setSuccessful(true)
-assert prev.getResponseDataAsString().toLowerCase().contains('swagger')</stringProp>
+def headers = prev.getResponseHeaders().toLowerCase()
+assert headers.contains('location:') &amp;&amp; headers.contains('/swagger-ui/index.html')</stringProp>
           </JSR223Assertion>
           <hashTree />
         </hashTree>

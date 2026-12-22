@@ -126,7 +126,7 @@ prev.setSuccessful(true)
             <collectionProp name="Arguments.arguments">
               <elementProp elementType="HTTPArgument" name="">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"name":"JMeter vendor"}</stringProp>
+                <stringProp name="Argument.value">{"name":"jmv-${__RandomString(12,abcdef0123456789,vendorToken)}"}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -186,7 +186,7 @@ vars.put('vendor', json.id.toString())</stringProp>
 }
 prev.setSuccessful(true)
 def json = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
-assert json.id != null &amp;&amp; json.name == 'JMeter vendor'</stringProp>
+assert json.id != null &amp;&amp; json.name == 'jmv-' + vars.get('vendorToken')</stringProp>
           </JSR223Assertion>
           <hashTree />
         </hashTree>
@@ -220,7 +220,7 @@ prev.setSuccessful(true)
             <collectionProp name="Arguments.arguments">
               <elementProp elementType="HTTPArgument" name="">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"name":"JMeter updated vendor"}</stringProp>
+                <stringProp name="Argument.value">{"name":"jmv-upd-${vendorToken}"}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -253,7 +253,7 @@ prev.setSuccessful(true)
 }
 prev.setSuccessful(true)
 def json = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
-assert json.name == 'JMeter updated vendor'</stringProp>
+assert json.name == 'jmv-upd-' + vars.get('vendorToken')</stringProp>
           </JSR223Assertion>
           <hashTree />
         </hashTree>
@@ -354,7 +354,7 @@ prev.setSuccessful(true)
             <collectionProp name="Arguments.arguments">
               <elementProp elementType="HTTPArgument" name="">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"name":"JMeter vendor fruit","price":1}</stringProp>
+                <stringProp name="Argument.value">{"name":"jmv-prod-${vendorToken}","price":1}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>

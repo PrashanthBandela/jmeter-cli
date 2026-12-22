@@ -63,13 +63,13 @@ The defaults are one thread, one iteration and a one-second ramp-up. Override wi
 | `customers.jmx` | List and get customers, list and create customer orders; invalid inputs and missing IDs |
 | `orders.jmx` | List, get, list items, purchase and cancel; invalid pagination and missing IDs |
 
-Created resource IDs and IDs from collection responses are extracted per thread; tests do not depend on specific customer, order, vendor or product IDs. Collection-based setup requires at least one customer and product. Assertions verify HTTP status and representative response fields and state transitions. Negative HTTP responses count as successful samples only when their expected status is returned.
+Created resource IDs and IDs from collection responses are extracted per thread; tests do not depend on specific customer, order, vendor or product IDs. Created product and vendor names include a random per-thread token. Collection-based setup requires at least one customer and product. Assertions verify HTTP status and representative response fields and state transitions. Negative HTTP responses count as successful samples only when their expected status is returned.
 
 Image upload requires valid Basic authorization supplied by the API provider. It is **disabled by default**; set `FRUIT_SHOP_UPLOAD_AUTHORIZATION` to the complete `Basic ...` header value in the process environment and run `mvn verify -Dupload.enabled=true`. The upload targets a newly created product, not an existing shared image. The default fixture is `src/test/jmeter/fruit-shop-test.svg`; override its absolute path with `-Dupload.file=...` if the server requires a different supported image. Do not commit credentials or publish JMeter logs containing them. The missing-file/authorization negative case always runs.
 
 ## Known upstream discrepancies
 
-The published OpenAPI contract declares `GET /shop/v2/swagger-ui` as HTTP 200. At the time of writing, the live API returns 404; the overview plan intentionally asserts 200 and therefore reports a contract failure. The separate canonical Swagger UI URL is also checked. The API currently returns an empty 200 response for orders of a nonexistent customer, despite documenting a 4XX response; the customer plan checks for 404 and also checks the invalid ID boundary (`0`). The service may change or reset between requests, particularly when multiple users are testing it.
+The published OpenAPI contract declares `GET /shop/v2/swagger-ui` as HTTP 200. At the time of writing, the live API redirects to an unavailable target; the overview plan checks the redirect and separately checks the canonical Swagger UI URL. The API currently returns an empty 200 response for orders of a nonexistent customer, despite documenting a 4XX response; the customer plan checks the observed empty list and also checks the invalid ID boundary (`0`). These checks reflect the live service, not the documented contract. The service may change or reset between requests, particularly when multiple users are testing it.
 
 The `report` directory and root CSV are historical output from the old API plan, not results from this suite.
 
