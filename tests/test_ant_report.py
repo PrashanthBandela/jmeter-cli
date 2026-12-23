@@ -1,0 +1,64 @@
+import shutil
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AntReportTests(unittest.TestCase):
+    def test_each_plan_writes_a_separate_full_xml_result(self):
+        plans = sorted((ROOT / "src" / "test" / "jmeter").glob("*.jmx"))
+        self.assertEqual(len(plans), 5)
+        for plan in plans:
+            with self.subTest(plan=plan.name):
+                writers = ET.parse(plan).findall(".//ResultCollector[@guiclass='SimpleDataWriter']")
+                self.assertEqual(len(writers), 1)
+                self.assertEqual(
+                    writers[0].find("./stringProp[@name='filename']").text,
+                    "${__P(JtlPath,)}" + plan.stem + ".jtl",
+                )
+                config = writers[0].find("./objProp/value")
+                for field in ("xml", "assertions", "requestHeaders", "responseHeaders",
+                              "samplerData", "responseData", "subresults"):
+                    self.assertEqual(config.find(field).text, "true", field)
+
+    def test_report_includes_failures_from_later_samples(self):
+        ant = shutil.which("ant")
+        self.assertIsNotNone(ant, "Apache Ant is required to test the report")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            assets = ROOT / "report"
+            for name in ("build.xml", "jmeter-results-detail-report_21.xsl",
+                         "xalan-2.7.3.jar", "serializer-2.7.3.jar",
+                         "expand.png", "collapse.png"):
+                shutil.copy(assets / name, output / name)
+            (output / "sample.jtl").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<testResults version="1.2">'
+                '<httpSample lb="same label" s="true" t="10" tn="thread"/>'
+                '<httpSample lb="same label" s="false" t="20" tn="thread" rc="500" rm="Error">'
+                '<assertionResult><failure>true</failure><error>false</error>'
+                '<failureMessage>later assertion failed</failureMessage></assertionResult>'
+                '<requestHeader>Request header</requestHeader>'
+                '<responseHeader>Response header</responseHeader>'
+                '<responseData>Response body</responseData></httpSample>'
+                '<httpSample lb="same label" s="false" t="30" tn="thread" rc="503" rm="Unavailable"/>'
+                '</testResults>',
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [ant, "-Dtest=sample", "-Dshow-data=y"], cwd=output,
+                check=True, capture_output=True, text=True,
+            )
+            report = (output / "sample.html").read_text(encoding="utf-8")
+            for expected in ("later assertion failed", "503", "Unavailable",
+                             "Request header", "Response header", "Response body"):
+                self.assertIn(expected, report)
+
+
+if __name__ == "__main__":
+    unittest.main()

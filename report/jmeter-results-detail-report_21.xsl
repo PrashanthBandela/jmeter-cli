@@ -363,6 +363,7 @@
 
 		<xsl:for-each select="/testResults/*[not(@lb = preceding::*/@lb)]">
 
+			<xsl:variable name="label" select="@lb" />
 			<xsl:variable name="failureCount" select="count(../*[@lb = current()/@lb][attribute::s='false'])" />
 
 			<xsl:if test="$failureCount > 0">
@@ -376,12 +377,21 @@
 					</xsl:if>
 				</tr>
 			
-				<xsl:for-each select="assertionResult[failure='true']">
+				<xsl:for-each select="../*[@lb = $label and @s = 'false']">
 					<tr>
 						
-						<td><xsl:value-of select="failureMessage" /></td>
+						<td>
+							<xsl:choose>
+								<xsl:when test="assertionResult[failure='true' or error='true']">
+									<xsl:for-each select="assertionResult[failure='true' or error='true']">
+										<xsl:value-of select="failureMessage" /><br/>
+									</xsl:for-each>
+								</xsl:when>
+								<xsl:otherwise><xsl:value-of select="@rc" /> <xsl:value-of select="@rm" /></xsl:otherwise>
+							</xsl:choose>
+						</td>
 						<xsl:if test="$showData = 'y'">
-							<td><xsl:value-of select="./binary" /></td>
+							<td><xsl:value-of select="responseData" /></td>
 						</xsl:if>
 					</tr>
 				</xsl:for-each>

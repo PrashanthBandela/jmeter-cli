@@ -1,5 +1,6 @@
 stages:
   - test
+  - report
 
 fruit-shop:
   stage: test
@@ -7,7 +8,11 @@ fruit-shop:
   tags:
     - tag-qa
   script:
-    - mvn --batch-mode verify
+    - mvn --batch-mode clean verify
+  after_script:
+    - mkdir -p Report
+    - cp report/build.xml report/jmeter-results-detail-report_21.xsl report/*.jar report/*.png Report/
+    - cp target/jmeter/bin/*.jtl Report/
   artifacts:
     when: always
     expire_in: 1 week
@@ -15,3 +20,33 @@ fruit-shop:
       - target/jmeter/results/
       - target/jmeter/logs/
       - target/jmeter/reports/
+      - Report/
+
+generate-ant-reports:
+  stage: report
+  image: maven:3.9-eclipse-temurin-17
+  tags:
+    - tag-qa
+  needs:
+    - job: fruit-shop
+      artifacts: true
+  when: always
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends ant
+  script:
+    - cd Report
+    - |
+      set -- *.jtl
+      if [ ! -f "$1" ]; then
+        echo "No XML JTL results were generated." >&2
+        exit 1
+      fi
+      for result in "$@"; do
+        ant "-Dtest=${result%.jtl}" || exit $?
+      done
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - Report/

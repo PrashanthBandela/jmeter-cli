@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   jmeter-tests-and-dashboard:
-    name: Run JMeter plans and prepare dashboards
+    name: Run JMeter plans and prepare reports
     runs-on: ubuntu-latest
     environment: integration
     outputs:
@@ -24,9 +24,21 @@ jobs:
           java-version: "17"
           cache: maven
       - name: Run JMeter plans
+        id: jmeter-tests
         run: mvn --batch-mode --no-transfer-progress clean verify
-      # Build a landing page linking each generated plan dashboard.
-      - name: Prepare dashboard index
+      # Use the XML JTL files written by the test plans, even after test failures.
+      - name: Generate Ant HTML reports from JTL results
+        if: ${{ always() && !cancelled() && steps.jmeter-tests.outcome != 'skipped' }}
+        run: |
+          mkdir -p target/jmeter/ant-reports
+          cp report/build.xml report/jmeter-results-detail-report_21.xsl report/*.jar report/*.png target/jmeter/ant-reports/
+          cp target/jmeter/bin/*.jtl target/jmeter/ant-reports/
+          cd target/jmeter/ant-reports
+          for result in *.jtl; do
+            ant "-Dtest=${result%.jtl}"
+          done
+      # Keep the existing dashboards and link the separate Ant reports.
+      - name: Prepare report index
         id: prepare
         if: ${{ always() && !cancelled() }}
         run: |
@@ -34,21 +46,36 @@ jobs:
           import html
           import shutil
           from pathlib import Path
+          from urllib.parse import quote
 
-          source = Path("target/jmeter/reports")
-          reports = sorted(p for p in source.glob("*/index.html") if p.is_file())
-          if not reports:
-              raise SystemExit("No JMeter dashboards were generated.")
+          dashboards = Path("target/jmeter/reports")
+          ant_reports = Path("target/jmeter/ant-reports")
+          dashboard_files = sorted(p for p in dashboards.glob("*/index.html") if p.is_file())
+          ant_files = sorted(p for p in ant_reports.glob("*.html") if p.is_file())
+          if not dashboard_files and not ant_files:
+              raise SystemExit("No JMeter dashboards or Ant reports were generated.")
           site = Path("site")
-          shutil.copytree(source, site)
-          links = "\n".join(
-              f'<li><a href="{html.escape(p.parent.name, quote=True)}/index.html">'
-              f'{html.escape(p.parent.name)}</a></li>' for p in reports
-          )
+          site.mkdir()
+          sections = []
+          if dashboard_files:
+              shutil.copytree(dashboards, site, dirs_exist_ok=True)
+              links = "\n".join(
+                  f'<li><a href="{quote(p.parent.name)}/index.html">'
+                  f'{html.escape(p.parent.name)}</a></li>' for p in dashboard_files
+              )
+              sections.append("<h2>JMeter dashboards</h2><ul>" + links + "</ul>")
+          if ant_files:
+              shutil.copytree(ant_reports, site / "ant-reports",
+                              ignore=shutil.ignore_patterns("*.jar", "*.jtl", "*.xml", "*.xsl"))
+              links = "\n".join(
+                  f'<li><a href="ant-reports/{quote(p.name)}">'
+                  f'{html.escape(p.stem)}</a></li>' for p in ant_files
+              )
+              sections.append("<h2>Ant sample reports</h2><ul>" + links + "</ul>")
           (site / "index.html").write_text(
               '<!doctype html><html lang="en"><meta charset="utf-8">'
-              '<title>JMeter test dashboards</title><body>'
-              '<h1>JMeter test dashboards</h1><ul>' + links + '</ul></body></html>',
+              '<title>JMeter test reports</title><body>'
+              '<h1>JMeter test reports</h1>' + "".join(sections) + '</body></html>',
               encoding="utf-8",
           )
           PY
@@ -66,9 +93,9 @@ jobs:
         with:
           path: site/
 
-  # A dashboard can be published after test failure if it was generated.
+  # Reports can be published after test failure if they were generated.
   deploy-jmeter-dashboards:
-    name: Deploy JMeter dashboards to GitHub Pages
+    name: Deploy JMeter reports to GitHub Pages
     needs: jmeter-tests-and-dashboard
     if: ${{ always() && !cancelled() && needs.jmeter-tests-and-dashboard.outputs.pages_upload == 'success' }}
     runs-on: ubuntu-latest
@@ -82,6 +109,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy dashboards
+      - name: Deploy JMeter reports to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

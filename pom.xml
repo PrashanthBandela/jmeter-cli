@@ -18,6 +18,7 @@
         <upload.enabled>false</upload.enabled>
         <upload.authorization>${env.FRUIT_SHOP_UPLOAD_AUTHORIZATION}</upload.authorization>
         <upload.file>${project.basedir}/src/test/jmeter/fruit-shop-test.svg</upload.file>
+        <JtlPath>${project.build.directory}/jmeter/bin/</JtlPath>
     </properties>
     <build>
         <plugins>
@@ -54,6 +55,7 @@
                         <upload.enabled>${upload.enabled}</upload.enabled>
                         <upload.authorization>${upload.authorization}</upload.authorization>
                         <upload.file>${upload.file}</upload.file>
+                        <JtlPath>${JtlPath}</JtlPath>
                     </propertiesUser>
                 </configuration>
             </plugin>
