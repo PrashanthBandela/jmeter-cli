@@ -1,26 +1,31 @@
 name: JMeter tests
 
 on:
+  # The plans modify shared API data, so runs must be started manually.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  tests:
+  jmeter-tests-and-dashboard:
+    name: Run JMeter plans and prepare dashboards
     runs-on: ubuntu-latest
     environment: integration
     outputs:
       pages_upload: ${{ steps.pages.outcome }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
       - name: Run JMeter plans
         run: mvn --batch-mode --no-transfer-progress clean verify
+      # Build a landing page linking each generated plan dashboard.
       - name: Prepare dashboard index
         id: prepare
         if: ${{ always() && !cancelled() }}
@@ -61,9 +66,11 @@ jobs:
         with:
           path: site/
 
-  deploy:
-    needs: tests
-    if: ${{ always() && !cancelled() && needs.tests.outputs.pages_upload == 'success' }}
+  # A dashboard can be published after test failure if it was generated.
+  deploy-jmeter-dashboards:
+    name: Deploy JMeter dashboards to GitHub Pages
+    needs: jmeter-tests-and-dashboard
+    if: ${{ always() && !cancelled() && needs.jmeter-tests-and-dashboard.outputs.pages_upload == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -73,14 +73,17 @@ The published OpenAPI contract declares `GET /shop/v2/swagger-ui` as HTTP 200. A
 
 The `report` directory and root CSV are historical output from the old API plan, not results from this suite.
 
-## GitHub Actions reports
+## GitHub Actions workflow
 
-The **JMeter tests** workflow is manually triggered because the plans modify a
-shared API. It runs without upload credentials in the protected `integration`
-environment, uploads results and generated dashboards as artifacts, and deploys
-available dashboards even if test assertions fail. Only manual runs from the
-default branch publish to Pages. Enable **Settings → Pages → Source: GitHub
-Actions**; the link above works after the first successful deployment.
+[`jmeter-tests.yml`](.github/workflows/jmeter-tests.yml) is started using
+**Actions → JMeter tests → Run workflow** because its plans modify a shared API.
+The `jmeter-tests-and-dashboard` job runs Maven in the `integration`
+environment without upload credentials, builds an index of generated dashboards,
+and uploads the available `jmeter-results` artifact, including after failures.
+The `deploy-jmeter-dashboards` job publishes a generated dashboard even when
+tests fail, but only for manual runs on the default branch. Approve the
+integration environment if required, and enable **Settings → Pages → Source:
+GitHub Actions**; the link above works after the first successful deployment.
 
 The native JMeter dashboard is used because it includes latency, throughput,
 percentiles and error statistics. Published dashboards can be public and may
