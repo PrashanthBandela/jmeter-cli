@@ -69,7 +69,7 @@ for result in *.jtl; do ant "-Dtest=${result%.jtl}"; done
 
 Ant uses the existing `report/build.xml`, stylesheet, jars and images to write
 one HTML report per plan in `target/jmeter/ant-reports`. Each report summarizes
-results and timings; expand a test case and sample to inspect its captured
+results and timings; expand a test case and named request to inspect its captured
 request and response. Run `mvn clean verify` before regenerating reports to
 avoid stale results. Native dashboards and CSV results are still generated
 separately.
@@ -116,7 +116,7 @@ XML JTL results, and uploads the available `jmeter-results` artifact, including
 after failures. The `deploy-jmeter-dashboards` job publishes an index linking
 the available dashboards and Ant reports by test area, even when tests fail,
 but only for manual runs on the default branch. Missing report types are shown
-on the landing page. Approve the
+on the landing page, and published reports have a link back to it. Approve the
 integration environment if required, and enable **Settings → Pages → Source:
 GitHub Actions**; the link above works after the first successful deployment.
 

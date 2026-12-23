@@ -44,6 +44,7 @@ jobs:
         run: |
           python - <<'PY'
           import html
+          import re
           import shutil
           from pathlib import Path
           from string import Template
@@ -62,6 +63,26 @@ jobs:
           if ant_files:
               shutil.copytree(ant_reports, site / "ant-reports",
                               ignore=shutil.ignore_patterns("*.jar", "*.jtl", "*.xml", "*.xsl"))
+
+          # Add navigation only to the published copies, not standalone artifacts.
+          report_pages = [page for dashboard in dashboard_files
+                          for page in (site / dashboard.parent.name).rglob("*.html")]
+          report_pages.extend(site / "ant-reports" / report.name for report in ant_files)
+          for page in report_pages:
+              content = page.read_text(encoding="utf-8")
+              body = re.search(r"<body(?:\s[^>]*)?>", content, flags=re.IGNORECASE)
+              if body is None:
+                  raise SystemExit(f"Cannot add report navigation: {page} has no body element.")
+              href = "../" * len(page.parent.relative_to(site).parts) + "index.html"
+              link = (
+                  f'<a href="{href}" style="position:fixed;right:16px;bottom:16px;'
+                  'z-index:10000;padding:10px 16px;border:1px solid #fff;'
+                  'border-radius:8px;background:#173650;color:#fff;'
+                  'font:600 14px/1.4 Arial,sans-serif;text-decoration:none;'
+                  'box-shadow:0 4px 14px rgba(0,0,0,.25)">'
+                  '&larr; Back to reports</a>'
+              )
+              page.write_text(content[:body.end()] + link + content[body.end():], encoding="utf-8")
 
           def cards(files, kind):
               if not files:

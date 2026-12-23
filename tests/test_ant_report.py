@@ -40,14 +40,14 @@ class AntReportTests(unittest.TestCase):
             (output / "sample.jtl").write_text(
                 '<?xml version="1.0" encoding="UTF-8"?>'
                 '<testResults version="1.2">'
-                '<httpSample lb="same label" s="true" t="10" tn="thread"/>'
-                '<httpSample lb="same label" s="false" t="20" tn="thread" rc="500" rm="Error">'
+                '<httpSample lb="same &amp; label" s="true" t="10" tn="thread"/>'
+                '<httpSample lb="same &amp; label" s="false" t="20" tn="thread" rc="500" rm="Error">'
                 '<assertionResult><failure>true</failure><error>false</error>'
                 '<failureMessage>later assertion failed</failureMessage></assertionResult>'
                 '<requestHeader>Request header</requestHeader>'
                 '<responseHeader>Response header</responseHeader>'
                 '<responseData>Response body &lt;script&gt;bad&lt;/script&gt;</responseData></httpSample>'
-                '<httpSample lb="same label" s="false" t="30" tn="thread" rc="503" rm="Unavailable"/>'
+                '<httpSample lb="same &amp; label" s="false" t="30" tn="thread" rc="503" rm="Unavailable"/>'
                 '</testResults>',
                 encoding="utf-8",
             )
@@ -60,6 +60,11 @@ class AntReportTests(unittest.TestCase):
                              "Request header", "Response header", "Response body"):
                 self.assertIn(expected, report)
             self.assertIn("503 Unavailable", report)
+            self.assertIn("same &amp; label #1", report)
+            self.assertIn("same &amp; label #2", report)
+            self.assertIn("Response: 503 Unavailable", report)
+            self.assertIn("Thread: thread", report)
+            self.assertNotIn("Sample 1", report)
             self.assertIn("&lt;script&gt;bad&lt;/script&gt;", report)
             self.assertNotIn("<script>bad</script>", report)
             self.assertEqual(report.count('<details class="case">'), 1)
@@ -76,6 +81,18 @@ class AntReportTests(unittest.TestCase):
             empty_report = (output / "empty.html").read_text(encoding="utf-8")
             self.assertIn("No samples were recorded", empty_report)
             self.assertNotIn("NaN", empty_report)
+
+            (output / "single.jtl").write_text(
+                '<testResults><httpSample lb="List customers" s="true" t="1"/></testResults>',
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [ant, "-Dtest=single"], cwd=output,
+                check=True, capture_output=True, text=True,
+            )
+            single_report = (output / "single.html").read_text(encoding="utf-8")
+            self.assertIn('<span class="sample-title">List customers</span>', single_report)
+            self.assertNotIn("List customers #1", single_report)
 
 
 if __name__ == "__main__":

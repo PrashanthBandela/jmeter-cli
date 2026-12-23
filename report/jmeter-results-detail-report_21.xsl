@@ -190,11 +190,11 @@
                                                 <xsl:for-each select="$samples">
                                                     <details class="sample">
                                                         <summary class="sample-summary">
-                                                            <span class="sample-title">Sample <xsl:value-of select="position()"/></span>
+                                                            <span class="sample-title"><xsl:value-of select="@lb"/><xsl:if test="count($samples) &gt; 1"> #<xsl:value-of select="position()"/></xsl:if></span>
                                                             <xsl:call-template name="status"><xsl:with-param name="failed" select="@s='false'"/></xsl:call-template>
-                                                            <span><xsl:value-of select="@rc"/><xsl:text> </xsl:text><xsl:value-of select="@rm"/></span>
+                                                            <xsl:if test="@rc or @rm"><span>Response: <xsl:value-of select="@rc"/><xsl:text> </xsl:text><xsl:value-of select="@rm"/></span></xsl:if>
                                                             <span><xsl:value-of select="@t"/> ms</span>
-                                                            <xsl:if test="@tn"><span><xsl:value-of select="@tn"/></span></xsl:if>
+                                                            <xsl:if test="@tn"><span>Thread: <xsl:value-of select="@tn"/></span></xsl:if>
                                                         </summary>
                                                         <div class="sample-content">
                                                             <div class="data-panel">
