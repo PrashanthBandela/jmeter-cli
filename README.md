@@ -68,9 +68,11 @@ for result in *.jtl; do ant "-Dtest=${result%.jtl}"; done
 ```
 
 Ant uses the existing `report/build.xml`, stylesheet, jars and images to write
-one HTML report per plan in `target/jmeter/ant-reports`. Run `mvn clean verify`
-before regenerating reports to avoid stale results. Native dashboards and CSV
-results are still generated separately.
+one HTML report per plan in `target/jmeter/ant-reports`. Each report summarizes
+results and timings; expand a test case and sample to inspect its captured
+request and response. Run `mvn clean verify` before regenerating reports to
+avoid stale results. Native dashboards and CSV results are still generated
+separately.
 
 **Public-report warning:** XML JTLs and Ant reports include request and
 response headers and bodies. Published reports can expose credentials,
@@ -112,8 +114,9 @@ The `jmeter-tests-and-dashboard` job runs Maven in the `integration`
 environment without upload credentials, generates Ant reports from available
 XML JTL results, and uploads the available `jmeter-results` artifact, including
 after failures. The `deploy-jmeter-dashboards` job publishes an index linking
-the available dashboards and Ant reports, even when tests fail, but only for
-manual runs on the default branch. Approve the
+the available dashboards and Ant reports by test area, even when tests fail,
+but only for manual runs on the default branch. Missing report types are shown
+on the landing page. Approve the
 integration environment if required, and enable **Settings → Pages → Source:
 GitHub Actions**; the link above works after the first successful deployment.
 

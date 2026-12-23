@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -45,7 +46,7 @@ class AntReportTests(unittest.TestCase):
                 '<failureMessage>later assertion failed</failureMessage></assertionResult>'
                 '<requestHeader>Request header</requestHeader>'
                 '<responseHeader>Response header</responseHeader>'
-                '<responseData>Response body</responseData></httpSample>'
+                '<responseData>Response body &lt;script&gt;bad&lt;/script&gt;</responseData></httpSample>'
                 '<httpSample lb="same label" s="false" t="30" tn="thread" rc="503" rm="Unavailable"/>'
                 '</testResults>',
                 encoding="utf-8",
@@ -58,6 +59,23 @@ class AntReportTests(unittest.TestCase):
             for expected in ("later assertion failed", "503", "Unavailable",
                              "Request header", "Response header", "Response body"):
                 self.assertIn(expected, report)
+            self.assertIn("503 Unavailable", report)
+            self.assertIn("&lt;script&gt;bad&lt;/script&gt;", report)
+            self.assertNotIn("<script>bad</script>", report)
+            self.assertEqual(report.count('<details class="case">'), 1)
+            self.assertEqual(
+                re.findall(r'<span class="metric-value">\s*(.*?)\s*</span>', report),
+                ["3", "33.33%", "2", "20 ms", "10 ms", "30 ms"],
+            )
+
+            (output / "empty.jtl").write_text("<testResults/>", encoding="utf-8")
+            subprocess.run(
+                [ant, "-Dtest=empty"], cwd=output,
+                check=True, capture_output=True, text=True,
+            )
+            empty_report = (output / "empty.html").read_text(encoding="utf-8")
+            self.assertIn("No samples were recorded", empty_report)
+            self.assertNotIn("NaN", empty_report)
 
 
 if __name__ == "__main__":

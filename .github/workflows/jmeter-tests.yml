@@ -46,6 +46,7 @@ jobs:
           import html
           import shutil
           from pathlib import Path
+          from string import Template
           from urllib.parse import quote
 
           dashboards = Path("target/jmeter/reports")
@@ -56,28 +57,39 @@ jobs:
               raise SystemExit("No JMeter dashboards or Ant reports were generated.")
           site = Path("site")
           site.mkdir()
-          sections = []
           if dashboard_files:
               shutil.copytree(dashboards, site, dirs_exist_ok=True)
-              links = "\n".join(
-                  f'<li><a href="{quote(p.parent.name)}/index.html">'
-                  f'{html.escape(p.parent.name)}</a></li>' for p in dashboard_files
-              )
-              sections.append("<h2>JMeter dashboards</h2><ul>" + links + "</ul>")
           if ant_files:
               shutil.copytree(ant_reports, site / "ant-reports",
                               ignore=shutil.ignore_patterns("*.jar", "*.jtl", "*.xml", "*.xsl"))
-              links = "\n".join(
-                  f'<li><a href="ant-reports/{quote(p.name)}">'
-                  f'{html.escape(p.stem)}</a></li>' for p in ant_files
-              )
-              sections.append("<h2>Ant sample reports</h2><ul>" + links + "</ul>")
-          (site / "index.html").write_text(
-              '<!doctype html><html lang="en"><meta charset="utf-8">'
-              '<title>JMeter test reports</title><body>'
-              '<h1>JMeter test reports</h1>' + "".join(sections) + '</body></html>',
-              encoding="utf-8",
-          )
+
+          def cards(files, kind):
+              if not files:
+                  return f'<p class="empty">No {kind} reports were generated for this run.</p>'
+              result = []
+              for file in files:
+                  name = file.parent.name if kind == "dashboard" else file.stem
+                  title = html.escape(name.replace("_", " ").replace("-", " ").title())
+                  href = (f'{quote(file.parent.name, safe="")}/index.html' if kind == "dashboard"
+                          else f'ant-reports/{quote(file.name, safe="")}')
+                  detail = "View performance dashboard" if kind == "dashboard" else "Explore sample results"
+                  icon = "JM" if kind == "dashboard" else "AT"
+                  result.append(
+                      f'<a class="report-link" href="{href}">'
+                      f'<span class="report-icon" aria-hidden="true">{icon}</span>'
+                      f'<span class="report-copy"><span class="report-name">{title}</span>'
+                      f'<span class="report-type">{detail}</span></span>'
+                      '<span class="arrow" aria-hidden="true">&rarr;</span></a>'
+                  )
+              return "\n".join(result)
+
+          template = Template(Path("report/index-template.html").read_text(encoding="utf-8"))
+          (site / "index.html").write_text(template.substitute(
+              dashboard_count=len(dashboard_files),
+              dashboard_cards=cards(dashboard_files, "dashboard"),
+              ant_count=len(ant_files),
+              ant_cards=cards(ant_files, "sample"),
+          ), encoding="utf-8")
           PY
       - name: Upload JMeter results
         if: ${{ always() && !cancelled() }}
