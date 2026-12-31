@@ -23,12 +23,21 @@
 
 ## Prerequisites
 
-- JDK 17 configured as `JAVA_HOME` (the Maven plugin supports JDK 8-17).
-- Maven 3.9 or later on `PATH`.
-- Apache Ant on `PATH` to generate the additional Ant reports locally.
 - Network access to Maven repositories and `https://api.predic8.de`, or a configured test environment.
 
 The upstream OpenAPI document is checked in as [`fruit-shop-api-v2-2-0.yaml`](fruit-shop-api-v2-2-0.yaml); it is a snapshot, not a local Swagger server.
+
+## Software used and installation
+
+| Software | What it does here | Install |
+| --- | --- | --- |
+| Java 17 JDK | Runs Maven and JMeter. | Download a JDK from [Eclipse Temurin](https://adoptium.net/temurin/releases/) and configure `JAVA_HOME` and `PATH`. |
+| Apache Maven 3.9+ | Resolves dependencies, runs the test plans, and builds reports. | Follow the [Maven installation guide](https://maven.apache.org/install.html), add Maven's `bin` directory to `PATH`, and verify with `mvn -version`. |
+| Apache JMeter 5.6.3 | Executes the API test plans. | The Maven plugin downloads JMeter automatically; no standalone install is needed for `mvn verify`. For optional GUI runs, download it from the [JMeter site](https://jmeter.apache.org/download_jmeter.cgi). |
+| Apache Ant (optional) | Builds the additional detailed HTML reports from XML JTL files. | Install from the [Ant site](https://ant.apache.org/bindownload.cgi), add `bin` to `PATH`, and verify with `ant -version`. |
+
+After installing Java and Maven, open a new terminal and run `java -version`
+and `mvn -version`. Then run the commands below from this project directory.
 
 ## Architecture
 
